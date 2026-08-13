@@ -82,7 +82,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       throw new Error('Supabase is not configured for this deployment.');
     }
 
-    const redirectTo = typeof window !== 'undefined' ? `${window.location.origin}/login` : undefined;
+    // Use environment variable for redirect URL, fall back to /profile for email confirmation
+    const redirectTo = typeof window !== 'undefined' 
+      ? (import.meta.env.VITE_EMAIL_REDIRECT_URL || `${window.location.origin}/profile`)
+      : undefined;
     const { error } = await supabase.auth.signUp({
       email,
       password,
