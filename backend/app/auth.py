@@ -21,23 +21,41 @@ class AuthUser:
 
 
 def decode_token(token: str) -> dict:
-    if not settings.supabase_jwt_secret:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Auth not configured",
-        )
-    try:
-        return jwt.decode(
-            token,
-            settings.supabase_jwt_secret,
-            algorithms=["HS256"],
-            audience="authenticated",
-        )
-    except jwt.PyJWTError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired token",
-        ) from exc
+    if settings.supabase_jwks_url:
+        try:
+            jwks_client = jwt.PyJWKClient(settings.supabase_jwks_url)
+            signing_key = jwks_client.get_signing_key_from_jwt(token)
+            decode_kwargs = {
+                "algorithms": ["RS256"],
+                "audience": "authenticated",
+            }
+            if settings.supabase_url:
+                decode_kwargs["issuer"] = f"{settings.supabase_url}/auth/v1"
+            return jwt.decode(token, signing_key.key, **decode_kwargs)
+        except jwt.PyJWTError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid or expired token",
+            ) from exc
+
+    if settings.supabase_jwt_secret:
+        try:
+            return jwt.decode(
+                token,
+                settings.supabase_jwt_secret,
+                algorithms=["HS256"],
+                audience="authenticated",
+            )
+        except jwt.PyJWTError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid or expired token",
+            ) from exc
+
+    raise HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        detail="Auth not configured",
+    )
 
 
 def get_current_user(
