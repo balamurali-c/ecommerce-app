@@ -1,5 +1,6 @@
 import uuid
 from dataclasses import dataclass
+from datetime import datetime, timezone
 
 import jwt
 from fastapi import Depends, HTTPException, status
@@ -8,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database import get_db
-from app.models.user import UserProfile, UserRole
+from app.models.user import UserProfile, UserRole, UserStatus
 
 security = HTTPBearer(auto_error=False)
 
@@ -86,15 +87,15 @@ def get_current_user(
             email=email or "unknown@example.com",
             status=UserStatus.created,
             role=UserRole.customer,
+            created_at=datetime.now(timezone.utc),
+            updated_at=datetime.now(timezone.utc),
+            created_by=uuid.UUID(user_id),
+            updated_by=uuid.UUID(user_id),
         )
         db.add(profile)
         db.commit()
         db.refresh(profile)
-    if profile is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User profile not found",
-        )
+    
     if profile.status.value == "restricted":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
