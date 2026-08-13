@@ -1,33 +1,29 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-app = FastAPI(title="E-Commerce API", version="1.0.0")
+from app.database import Base, engine
+from app.routers import orders, products, users
 
-# Allow requests from your future frontend domain
+app = FastAPI(title="E-Commerce API", version="2.0.0")
+
+
+@app.on_event("startup")
+def startup() -> None:
+    Base.metadata.create_all(bind=engine)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"], 
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+app.include_router(products.router)
+app.include_router(users.router)
+app.include_router(orders.router)
+
+
 @app.get("/")
 def health_check():
     return {"status": "online", "message": "E-commerce Backend API"}
-
-@app.get("/api/products")
-def list_products():
-    # Example structured schema for products with variants
-    return [
-        {
-            "id": "prod_101",
-            "name": "Minimalist Organic Cotton Hoodie",
-            "category": "Apparel",
-            "variants": [
-                {"sku": "HD-BLK-M", "color": "Black", "size": "M", "price": 49.99, "stock": 15},
-                {"sku": "HD-BLK-L", "color": "Black", "size": "L", "price": 49.99, "stock": 8},
-                {"sku": "HD-GRY-M", "color": "Grey", "size": "M", "price": 49.99, "stock": 20}
-            ]
-        }
-    ]

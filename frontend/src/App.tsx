@@ -1,46 +1,36 @@
-import { useEffect, useState } from 'react';
-
-interface Variant {
-  sku: string;
-  color: string;
-  size: string;
-  price: number;
-}
-
-interface Product {
-  id: string;
-  name: string;
-  variants: Variant[];
-}
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Layout } from './components/Layout';
+import { ProtectedRoute } from './components/ProtectedRoute';
+import { AuthProvider } from './context/AuthContext';
+import { AdminPage } from './pages/AdminPage';
+import { LoginPage } from './pages/LoginPage';
+import { ProductDetailPage } from './pages/ProductDetailPage';
+import { ProductListPage } from './pages/ProductListPage';
+import { ProfilePage } from './pages/ProfilePage';
+import { RegisterPage } from './pages/RegisterPage';
+import './App.css';
 
 function App() {
-  const [products, setProducts] = useState<Product[]>([]);
-  const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:8081' || 'http://localhost:8000';
-
-  useEffect(() => {
-    fetch(`${backendUrl}/api/products`)
-      .then((res) => res.json())
-      .then((data) => setProducts(data))
-      .catch((err) => console.error("Error fetching products:", err));
-  }, [backendUrl]);
-
   return (
-    <div>
-      <h1>Store Catalog</h1>
-      {products.map((p) => (
-        <div key={p.id}>
-          <h2>{p.name}</h2>
-          Variants:
-          <ul>
-            {p.variants.map((v) => (
-              <li key={v.sku}>
-                {v.color} - {v.size} | ${v.price}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </div>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<ProductListPage />} />
+            <Route path="products/:id" element={<ProductDetailPage />} />
+            <Route path="login" element={<LoginPage />} />
+            <Route path="register" element={<RegisterPage />} />
+            <Route element={<ProtectedRoute />}>
+              <Route path="profile" element={<ProfilePage />} />
+            </Route>
+            <Route element={<ProtectedRoute adminOnly />}>
+              <Route path="admin" element={<AdminPage />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
 
