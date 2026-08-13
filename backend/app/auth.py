@@ -78,6 +78,18 @@ def get_current_user(
         )
 
     profile = db.get(UserProfile, uuid.UUID(user_id))
+    
+    # Auto-create profile if it doesn't exist (handles users created via Supabase dashboard)
+    if not profile:
+        profile = UserProfile(
+            id=uuid.UUID(user_id),
+            email=email or "unknown@example.com",
+            status=UserStatus.created,
+            role=UserRole.customer,
+        )
+        db.add(profile)
+        db.commit()
+        db.refresh(profile)
     if profile is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
