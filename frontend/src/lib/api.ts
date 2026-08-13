@@ -11,6 +11,10 @@ import { supabase } from './supabase';
 const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 async function getAuthHeaders(): Promise<HeadersInit> {
+  if (!supabase) {
+    return { 'Content-Type': 'application/json' };
+  }
+
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
   const headers: HeadersInit = { 'Content-Type': 'application/json' };

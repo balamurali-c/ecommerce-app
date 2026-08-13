@@ -9,7 +9,7 @@ import {
 } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { api } from '../lib/api';
-import { supabase } from '../lib/supabase';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type { UserProfile } from '../types';
 
 interface AuthContextValue {
@@ -51,6 +51,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) {
+      setLoading(false);
+      return;
+    }
+
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
       if (data.session) {
@@ -73,6 +78,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [loadProfile, syncVerifiedStatus]);
 
   const signUp = async (email: string, password: string) => {
+    if (!supabase) {
+      throw new Error('Supabase is not configured for this deployment.');
+    }
+
     const redirectTo = typeof window !== 'undefined' ? `${window.location.origin}/login` : undefined;
     const { error } = await supabase.auth.signUp({
       email,
@@ -83,18 +92,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signIn = async (email: string, password: string) => {
+    if (!supabase) {
+      throw new Error('Supabase is not configured for this deployment.');
+    }
+
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
   };
 
   const signOut = async () => {
+    if (!supabase) {
+      setProfile(null);
+      return;
+    }
+
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
     setProfile(null);
   };
 
   const verifyPassword = async (password: string) => {
-    if (!session?.user.email) return false;
+    if (!supabase || !session?.user.email) return false;
     const { error } = await supabase.auth.signInWithPassword({
       email: session.user.email,
       password,
