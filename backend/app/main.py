@@ -20,9 +20,9 @@ def startup() -> None:
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origin_regex=r"https://.*\.workers\.dev|http://localhost:.*|https://localhost:.*",
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"],
     allow_headers=["*"],
 )
 
@@ -31,6 +31,6 @@ app.include_router(users.router)
 app.include_router(orders.router)
 
 
-@app.get("/")
+@app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
 def health_check():
     return {"status": "online", "message": "E-commerce Backend API"}

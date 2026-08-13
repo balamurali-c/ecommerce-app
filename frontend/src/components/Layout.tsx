@@ -7,30 +7,64 @@ export function Layout() {
   return (
     <div className="app-shell">
       <header className="app-header">
-        <Link to="/" className="brand">
-          Store
-        </Link>
-        <nav className="nav-links">
+        <div className="brand-wrap">
+          <Link to="/" className="brand">
+            Messy Market
+          </Link>
+        </div>
+
+        <nav className="top-nav" aria-label="Main navigation">
+          <Link to="/">Home</Link>
           <Link to="/">Products</Link>
+          <Link to="/profile">Account</Link>
+          {profile?.role === 'admin' && <Link to="/admin">Admin</Link>}
+        </nav>
+
+        <div className="header-actions">
           {session ? (
             <>
-              <Link to="/profile">Profile</Link>
-              {profile?.role === 'admin' && <Link to="/admin">Admin</Link>}
-              <button type="button" className="link-button" onClick={() => signOut()}>
+              <div className="profile-chip">
+                {profile?.first_name || profile?.email || 'User'}
+              </div>
+              <button type="button" className="logout-button" onClick={() => signOut()}>
                 Logout
               </button>
             </>
           ) : (
             <>
-              <Link to="/login">Login</Link>
-              <Link to="/register">Register</Link>
+              <Link to="/login" className="header-link">Login</Link>
+              <Link to="/register" className="header-link primary">Register</Link>
             </>
           )}
-        </nav>
+        </div>
       </header>
-      <main className="app-main">
-        <Outlet />
-      </main>
+
+      <div className="content-shell">
+        <aside className="left-sidebar">
+          <div className="sidebar-section">
+            <h3>Browse</h3>
+            <Link to="/">All Products</Link>
+            <Link to="/">New Arrivals</Link>
+            <Link to="/">Popular</Link>
+            <Link to="/">Seasonal</Link>
+          </div>
+
+          <div className="sidebar-section">
+            <h3>Account</h3>
+            <Link to="/profile">Profile</Link>
+            <Link to="/profile">Orders</Link>
+            {profile?.role === 'admin' && <Link to="/admin">Management</Link>}
+          </div>
+        </aside>
+
+        <main className="app-main">
+          <Outlet />
+        </main>
+      </div>
+
+      <footer className="app-footer">
+        <p>© 2026, Managed by Messy AB</p>
+      </footer>
     </div>
   );
 }
