@@ -20,7 +20,7 @@ def startup() -> None:
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origin_regex=r"https://.*\.workers\.dev|https://messyab\.qzz\.io|http://localhost:.*|https://localhost:.*",
+    allow_origin_regex=r"https://.*\.workers\.dev|https://.*\.messyab\.qzz\.io|https://messyab\.qzz\.io|http://localhost:.*|https://localhost:.*",
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"],
     allow_headers=["*"],
